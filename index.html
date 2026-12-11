@@ -15,7 +15,6 @@
     }
     #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 
-    /* Top-Left Minimap + PB Card */
     #hud-top-left {
       position: fixed; top: 18px; left: 18px; z-index: 10;
       display: flex; flex-direction: column; gap: 8px;
@@ -50,7 +49,6 @@
     }
     #pb-time { font-family: 'JetBrains Mono', monospace; color: #e06348; font-weight: 800; }
 
-    /* Top-Center Timer & Online Pill */
     #hud-top-center {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -81,7 +79,6 @@
     }
     #checkpoint-toast.show { opacity: 1; transform: translateY(0); }
 
-    /* Top-Right Quick Actions */
     #hud-top-right {
       position: fixed; top: 18px; right: 18px; z-index: 10;
       display: flex; gap: 8px;
@@ -96,7 +93,6 @@
     }
     .icon-btn:hover { transform: translateY(-2px); }
 
-    /* Bottom-Left Chat Box */
     #hud-bottom-left {
       position: fixed; bottom: 18px; left: 18px; z-index: 10;
       width: 250px;
@@ -115,7 +111,6 @@
     }
     #chat-input::placeholder { color: rgba(255, 255, 255, 0.65); }
 
-    /* Drive to Start Overlay Card */
     #start-prompt {
       position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
       z-index: 12;
@@ -136,7 +131,6 @@
       font-size: 12px; font-weight: 800; color: #242b38;
     }
 
-    /* Bottom-Center Speedometer + Boost Pips */
     #hud-bottom-center {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -158,7 +152,6 @@
     .pip.active { background: #4ade80; transform: scale(1.1); }
     .pip.boost { background: #fb923c; transform: scale(1.15); }
 
-    /* Finish Modal */
     #finish-modal {
       position: fixed; inset: 0; z-index: 20;
       background: rgba(25, 18, 28, 0.55);
@@ -184,7 +177,6 @@
     }
     .play-again-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #b93d23; }
 
-    /* Mobile Touch Controls */
     #touch-controls {
       display: none; position: fixed; bottom: 20px; inset-inline: 16px; z-index: 15;
       justify-content: space-between; pointer-events: none;
@@ -204,7 +196,6 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
-  <!-- Top Left Minimap & PB -->
   <div id="hud-top-left">
     <div id="minimap-card">
       <canvas id="minimap" width="160" height="160"></canvas>
@@ -216,20 +207,17 @@
     </div>
   </div>
 
-  <!-- Top Center Timer -->
   <div id="hud-top-center">
     <div id="online-pill"><span class="dot-green"></span><span id="online-count">124 playing</span></div>
     <div id="timer">0:00.000</div>
     <div id="checkpoint-toast">Checkpoint 1/5</div>
   </div>
 
-  <!-- Top Right Controls -->
   <div id="hud-top-right">
     <button class="icon-btn" id="btn-cam" title="Cycle Camera (C)">Cam [C]</button>
     <button class="icon-btn" id="btn-reset" title="Restart Run (R)">Reset [R]</button>
   </div>
 
-  <!-- Bottom Left Mini Chat -->
   <div id="hud-bottom-left">
     <div id="chat-log">
       <div class="chat-msg"><span>sukys:</span> cut the canyon corner!</div>
@@ -238,7 +226,6 @@
     <input id="chat-input" type="text" placeholder="Press Enter to chat..." maxlength="60" />
   </div>
 
-  <!-- Drive to Start Prompt -->
   <div id="start-prompt">
     <h2>Drive to start</h2>
     <div class="controls-row">
@@ -250,13 +237,11 @@
     </div>
   </div>
 
-  <!-- Bottom Center Speed & Boost Pips -->
   <div id="hud-bottom-center">
     <div id="speed-val">0</div>
     <div id="boost-pips"></div>
   </div>
 
-  <!-- Finish Screen -->
   <div id="finish-modal">
     <div class="modal-card">
       <h2 id="finish-title">Track Complete!</h2>
@@ -266,63 +251,5 @@
     </div>
   </div>
 
-  <!-- Mobile Controls -->
   <div id="touch-controls">
     <div class="touch-pad">
-      <button class="t-btn" id="t-left">◀</button>
-      <button class="t-btn" id="t-right">▶</button>
-    </div>
-    <div class="touch-pad">
-      <button class="t-btn" id="t-jump">JUMP</button>
-      <button class="t-btn" id="t-drift">DRIFT</button>
-      <button class="t-btn" id="t-gas">GAS</button>
-    </div>
-  </div>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-      }
-    }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-
-    // --- 1. SCENE, SUNLIT WARM SKY & RENDERER ---
-    const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xf2b88c, 0.00145);
-
-    // Gradient sky dome (warm peach horizon to soft periwinkle zenith)
-    const skyGeo = new THREE.SphereGeometry(900, 32, 20);
-    const skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        topColor: { value: new THREE.Color(0x6e9be0) },
-        midColor: { value: new THREE.Color(0xf4b68a) },
-        bottomColor: { value: new THREE.Color(0xfce0b8) }
-      },
-      vertexShader: `
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 topColor;
-        uniform vec3 midColor;
-        uniform vec3 bottomColor;
-        
